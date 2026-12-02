@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, empty, pagination as render_pagination, field, movie_poster %}
+{% block title %}Movies{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Catalogue</span><h1>Movies</h1><p>Films, durations and genre assignments.</p></div>
+  <a class="button" href="{{ url_for('admin.movie_new') }}">+ New movie</a>
+</div>
+{% include "admin/_nav.html" %}
+
+<form class="filter-bar" method="get">
+  <input class="input search-input" type="search" name="q" value="{{ q }}" placeholder="Search title or synopsis">
+  <button class="button ghost" type="submit">Search</button>
+  {% if q %}<a class="link-button" href="{{ url_for('admin.movies') }}">Clear</a>{% endif %}
+</form>
+
+{% if pagination.items %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th aria-label="Poster"></th><th>Title</th><th>Genres</th><th>Rating</th><th>Duration</th><th>Release</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
+      <tbody>
+        {% for movie in pagination.items %}
+          <tr>
+            <td class="poster-cell">{{ movie_poster(movie, "poster-thumb") }}</td>
+            <td class="title-cell">{{ movie.title }}</td>
+            <td><div class="genre-chips">{% for g in movie.genres %}<span class="genre-chip">{{ g.name }}</span>{% endfor %}</div></td>
+            <td>{% if movie.rating %}★ {{ "%.1f"|format(movie.rating|float) }}{% else %}—{% endif %}</td>
+            <td>{{ movie.duration_minutes }} min</td>
+            <td>{{ movie.release_date or "—" }}</td>
+            <td>{{ badge(movie.status) }}</td>
+            <td>
+              <div class="table-actions">
+                <a class="button ghost small" href="{{ url_for('admin.movie_edit', movie_id=movie.id) }}">Edit</a>
+                <a class="button ghost small" href="{{ url_for('main.movie_detail', movie_id=movie.id) }}">View</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination) }}
+{% else %}
+  {{ empty("No movies", "Add the first title to the catalogue.") }}
+{% endif %}
+{% endblock %}

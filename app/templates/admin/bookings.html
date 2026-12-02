@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, empty, pagination as render_pagination with context %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Sales</span><h1>Bookings</h1><p>Audit trail for every order, including cancelled bookings and their released seats.</p></div>
+</div>
+{% include "admin/_nav.html" %}
+
+<form class="filter-bar" method="get">
+  <input class="input search-input" type="search" name="q" value="{{ q }}" placeholder="Customer username or booking id">
+  <select class="input" name="status">
+    <option value="">All statuses</option>
+    {% for value in ['CONFIRMED', 'CANCELLED'] %}
+      <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ value|title }}</option>
+    {% endfor %}
+  </select>
+  <button class="button ghost" type="submit">Apply</button>
+  {% if q or status %}<a class="link-button" href="{{ url_for('admin.bookings') }}">Clear</a>{% endif %}
+</form>
+
+{% if pagination.items %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>#</th><th>Customer</th><th>Film / screening</th><th>Seats</th><th>Total</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        {% for b in pagination.items %}
+          <tr>
+            <td class="mono">{{ b.id }}</td>
+            <td>{{ b.customer.username }}<div class="muted tiny">{{ b.customer.email }}</div></td>
+            <td>{{ b.screening.movie.title }}<div class="muted tiny">{{ b.screening.start_at|localtime('%d %b · %H:%M') }} · {{ b.screening.auditorium.name }}</div></td>
+            <td>{{ b.ticket_count }}</td>
+            <td>¥{{ b.total_amount|money }}</td>
+            <td>{{ badge(b.status) }}</td>
+            <td class="nowrap">{{ b.created_at|localtime('%d %b %H:%M') }}</td>
+            <td>
+              <div class="table-actions">
+                <a class="button ghost small" href="{{ url_for('booking.detail', booking_id=b.id) }}">View</a>
+                {% if b.status == 'CONFIRMED' %}
+                  <form method="post" action="{{ url_for('admin.booking_cancel', booking_id=b.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button class="button danger small" type="submit" data-confirm="Cancel booking #{{ b.id }} as staff?">Cancel</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination) }}
+{% else %}
+  {{ empty("No bookings", "Customer orders will appear here.") }}
+{% endif %}
+{% endblock %}

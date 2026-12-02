@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty, movie_poster %}
+{% block title %}Now showing{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Cinema Operation Management and Scheduling System</span>
+    <h1>What's on <em>this week.</em></h1>
+    <p class="lead">New releases and repertory favourites, all week. Pick a showtime, choose your seat, and book in a minute.</p>
+    <div class="hero-actions">
+      <a class="button" href="#screenings">See showtimes</a>
+      <a class="button ghost" href="{{ url_for('auth.register') }}">Create an account</a>
+    </div>
+  </div>
+  <aside class="hero-aside">
+    <span class="hero-aside-label">The cinema</span>
+    <strong>Four screens.<br>Seven days a week.</strong>
+    <span class="hero-aside-rule"></span>
+    <span class="muted small">Tickets from ¥45</span>
+  </aside>
+</section>
+
+<div class="filter-bar">
+  <form method="get" action="{{ url_for('main.index') }}" class="row filter-form">
+    <input class="input search-input" type="search" name="q" value="{{ search }}" placeholder="Search films" aria-label="Search films">
+    <select class="input" name="genre" aria-label="Genre">
+      <option value="">All genres</option>
+      {% for genre in genres %}
+        <option value="{{ genre.id }}" {% if selected_genre == genre.id %}selected{% endif %}>{{ genre.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="button ghost" type="submit">Filter</button>
+    {% if search or selected_genre %}
+      <a class="link-button" href="{{ url_for('main.index') }}">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+{% if movies %}
+  {% set feature = movies[0] %}
+  <section class="feature">
+    <a class="feature-poster" href="{{ url_for('main.movie_detail', movie_id=feature.id) }}">
+      {{ movie_poster(feature, "poster-feature") }}
+    </a>
+    <div class="feature-copy">
+      <span class="eyebrow">Featured film</span>
+      <h2><a href="{{ url_for('main.movie_detail', movie_id=feature.id) }}">{{ feature.title }}</a></h2>
+      {% if feature.tagline %}<p class="feature-tagline">{{ feature.tagline }}</p>{% endif %}
+      <p class="feature-description">{{ feature.description }}</p>
+      <div class="feature-meta">
+        {% if feature.release_date %}<span>{{ feature.release_date.year }}</span>{% endif %}
+        <span>{{ feature.duration_minutes }} min</span>
+        {% if feature.rating %}<span>★ {{ "%.1f"|format(feature.rating|float) }}</span>{% endif %}
+        <span class="certificate">{{ feature.certificate }}</span>
+        {% for genre in feature.genres[:3] %}<span>{{ genre.name }}</span>{% endfor %}
+      </div>
+      <a class="button" href="{{ url_for('main.movie_detail', movie_id=feature.id) }}">Showtimes &amp; seats</a>
+    </div>
+  </section>
+
+  {% if movies|length > 1 %}
+  <section class="section">
+    <div class="section-head">
+      <h2>Also showing</h2>
+      <span class="muted small">Through Sunday</span>
+    </div>
+    <div class="movie-grid">
+      {% for movie in movies[1:] %}
+        <a class="movie-card" href="{{ url_for('main.movie_detail', movie_id=movie.id) }}">
+          {{ movie_poster(movie) }}
+          <div class="card-body">
+            <div class="movie-meta">
+              {% if movie.release_date %}<span>{{ movie.release_date.year }}</span>{% endif %}
+              <span>{{ movie.duration_minutes }} min</span>
+              {% if movie.rating %}<span class="rating">★ {{ "%.1f"|format(movie.rating|float) }}</span>{% endif %}
+              <span class="certificate">{{ movie.certificate }}</span>
+            </div>
+            <h3 class="card-title">{{ movie.title }}</h3>
+            <div class="genre-chips">
+              {% for genre in movie.genres[:2] %}<span class="genre-chip">{{ genre.name }}</span>{% endfor %}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endif %}
+
+<section class="section" id="screenings">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Next seven days</span>
+      <h2>Showtimes</h2>
+    </div>
+  </div>
+
+  {% if days %}
+    {% for day in days %}
+      <div class="day-group">
+        <div class="day-label">
+          {{ day.date.strftime('%A, %d %B') }}
+          {% if day.date == day.date.today() %}<span class="badge badge-active">Today</span>{% endif %}
+        </div>
+        <div class="screening-list">
+          {% for row in day.screenings %}
+            <a class="screening-row" href="{{ url_for('main.seat_map', screening_id=row.id) }}">
+              <div class="screening-time">{{ row.start_at|localtime('%H:%M') }}</div>
+              <div class="screening-info">
+                <strong>{{ row.title }}</strong>
+                <span>{{ row.auditorium_name }} · {{ row.duration_minutes }} min · from ¥{{ row.base_price|money }}</span>
+              </div>
+              <div class="screening-seats">
+                <strong>{{ row.seats_remaining }}</strong> seats left
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    {{ empty("No screenings match", "Try another genre or search term.") }}
+  {% endif %}
+</section>
+{% endblock %}

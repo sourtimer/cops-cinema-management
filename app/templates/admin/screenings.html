@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, empty, pagination as render_pagination with context %}
+{% block title %}Screenings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Schedule</span><h1>Screenings</h1><p>Room allocation, prices and live occupancy. Overlaps are rejected by the service and by a database trigger.</p></div>
+  <a class="button" href="{{ url_for('admin.screening_new') }}">+ New screening</a>
+</div>
+{% include "admin/_nav.html" %}
+
+<form class="filter-bar" method="get">
+  <input class="input search-input" type="search" name="q" value="{{ q }}" placeholder="Filter by film title">
+  <select class="input" name="status">
+    <option value="">All statuses</option>
+    {% for value in ['SCHEDULED', 'COMPLETED', 'CANCELLED'] %}
+      <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ value|title }}</option>
+    {% endfor %}
+  </select>
+  <button class="button ghost" type="submit">Apply</button>
+  {% if q or status %}<a class="link-button" href="{{ url_for('admin.screenings') }}">Clear</a>{% endif %}
+</form>
+
+{% if pagination.items %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Start</th><th>Film</th><th>Room</th><th>End</th><th>Price</th><th>Occupancy</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for s in pagination.items %}
+          <tr>
+            <td class="nowrap">{{ s.start_at|localtime('%d %b %Y · %H:%M') }}</td>
+            <td class="title-cell">{{ s.movie.title }}</td>
+            <td>{{ s.auditorium.name }}</td>
+            <td class="nowrap">{{ s.end_at|localtime('%H:%M') }}</td>
+            <td>¥{{ s.base_price|money }}</td>
+            <td class="nowrap">{{ s.seats_sold }}/{{ s.seats_total }} <span class="muted tiny">({{ s.occupancy_rate }}%)</span></td>
+            <td>{{ badge(s.status) }}</td>
+            <td><div class="table-actions"><a class="button ghost small" href="{{ url_for('admin.screening_edit', screening_id=s.id) }}">Edit</a></div></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination) }}
+{% else %}
+  {{ empty("No screenings", "Schedule a film into an active auditorium.") }}
+{% endif %}
+{% endblock %}

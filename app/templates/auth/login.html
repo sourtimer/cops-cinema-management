@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Sign in</h1>
+    <p class="muted small">Manage your tickets, bookings and account.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.identifier) }}
+      {{ field(form.password) }}
+      <label class="check-row">{{ form.remember() }} <span>Keep me signed in</span></label>
+      <div class="form-actions">
+        {{ form.submit(class_="button wide") }}
+      </div>
+    </form>
+    <p class="auth-alt">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    <details class="demo-access">
+      <summary>Demo access</summary>
+      <dl>
+        <div><dt>Manager</dt><dd>admin / Admin123!</dd></div>
+        <div><dt>Staff</dt><dd>staff / Staff123!</dd></div>
+        <div><dt>Customer</dt><dd>alice / Customer123!</dd></div>
+      </dl>
+    </details>
+  </div>
+</div>
+{% endblock %}

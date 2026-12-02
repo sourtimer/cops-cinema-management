@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, checkbox %}
+{% block title %}{{ "Edit" if auditorium else "New" }} auditorium{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('admin.auditoriums') }}">← Auditoriums</a>
+<div class="page-head" style="margin-top:16px">
+  <div><span class="eyebrow">Venue</span><h1>{{ "Edit auditorium" if auditorium else "New auditorium" }}</h1></div>
+</div>
+{% include "admin/_nav.html" %}
+<form method="post" class="panel form-panel" style="max-width:620px" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.name) }}
+  {{ field(form.auditorium_type, "e.g. STANDARD, IMAX, INTIMATE") }}
+  {{ checkbox(form.active) }}
+  <div class="form-actions">
+    {{ form.submit(class_="button") }}
+    <a class="button ghost" href="{{ url_for('admin.auditoriums') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

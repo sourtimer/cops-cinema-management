@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Server error{% endblock %}
+{% block content %}
+<div class="empty-state" style="margin-top:60px">
+  <div class="empty-icon">⚑</div>
+  <h1>500</h1>
+  <h3>Something went wrong</h3>
+  <p>The transaction was rolled back. Check the application log for the traceback.</p>
+  <a class="button" href="{{ url_for('main.index') }}">Back to now showing</a>
+</div>
+{% endblock %}

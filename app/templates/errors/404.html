@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="empty-state" style="margin-top:60px">
+  <div class="empty-icon">◌</div>
+  <h1>404</h1>
+  <h3>Page not found</h3>
+  <p>The screening, booking or page you requested does not exist.</p>
+  <a class="button" href="{{ url_for('main.index') }}">Back to now showing</a>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, empty, pagination as render_pagination with context %}
+{% block title %}My tickets{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My tickets</h1>
+    <p>Your bookings, past and upcoming.</p>
+  </div>
+  <a class="button ghost" href="{{ url_for('main.index') }}">See what's on</a>
+</div>
+
+{% if pagination.items %}
+  <div class="stack">
+    {% for booking in pagination.items %}
+      <a class="panel" href="{{ url_for('booking.detail', booking_id=booking.id) }}" style="display:block">
+        <div class="spread">
+          <div>
+            <div class="row" style="gap:10px">
+              <span class="booking-code muted">#{{ '%06d'|format(booking.id) }}</span>
+              {{ badge(booking.status) }}
+            </div>
+            <h3 style="margin-top:8px">{{ booking.screening.movie.title }}</h3>
+            <div class="muted small">
+              {{ booking.screening.start_at|localtime('%A, %d %B · %H:%M') }} ·
+              {{ booking.screening.auditorium.name }} · {{ booking.ticket_count }} seat{% if booking.ticket_count != 1 %}s{% endif %}
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="stat-value" style="font-size:1.4rem">¥{{ booking.total_amount|money }}</div>
+            <span class="muted tiny">Booked {{ booking.created_at|localtime('%d %b %Y') }}</span>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  {{ render_pagination(pagination) }}
+{% else %}
+  {{ empty("No bookings yet", "Choose a screening and reserve your first seat.") }}
+  <div class="text-center" style="margin-top:18px"><a class="button" href="{{ url_for('main.index') }}">Find a film</a></div>
+{% endif %}
+{% endblock %}

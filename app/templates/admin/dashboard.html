@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, pagination %}
+{% block title %}Today{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Today at COps</h1>
+    <p>Sales, screenings and anything that needs attention.</p>
+  </div>
+  <div class="button-row">
+    <a class="button" href="{{ url_for('admin.screening_new') }}">+ New screening</a>
+    <a class="button ghost" href="{{ url_for('analytics.dashboard') }}">View reports</a>
+  </div>
+</div>
+{% include "admin/_nav.html" %}
+
+<div class="stat-grid">
+  <div class="stat">
+    <div class="stat-label">Sales today</div>
+    <div class="stat-value accent">¥{{ sales.revenue|money }}</div>
+    <div class="stat-note">{{ sales.booking_count }} bookings · {{ sales.tickets }} tickets</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Seats sold today</div>
+    <div class="stat-value">{{ occupancy.sold_seats }}/{{ occupancy.total_seats }}</div>
+    <div class="stat-note">{{ occupancy.screenings }} screenings</div>
+    <div class="metric-bar"><span style="width:{{ (100 * occupancy.sold_seats / occupancy.total_seats) if occupancy.total_seats else 0 }}%"></span></div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Next 7 days</div>
+    <div class="stat-value">{{ upcoming }}</div>
+    <div class="stat-note">scheduled screenings</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Equipment due</div>
+    <div class="stat-value">{{ due|length }}</div>
+    <div class="stat-note">projectors, HVAC and sound</div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:22px">
+  <section class="panel">
+    <div class="panel-head">
+      <div><h2>Next up</h2><div class="muted small">The next eight screenings</div></div>
+      <a class="link-button" href="{{ url_for('admin.screenings') }}">All screenings →</a>
+    </div>
+    {% if upcoming_screenings %}
+      <div class="table-wrap" style="border:0">
+        <table class="data">
+          <thead><tr><th>Start</th><th>Film</th><th>Room</th><th>Sold</th></tr></thead>
+          <tbody>
+            {% for s in upcoming_screenings %}
+              <tr>
+                <td class="nowrap">{{ s.start_at|localtime('%d %b · %H:%M') }}</td>
+                <td><a href="{{ url_for('admin.screening_edit', screening_id=s.id) }}">{{ s.movie.title }}</a></td>
+                <td>{{ s.auditorium.name }}</td>
+                <td>{{ s.seats_sold }}/{{ s.seats_total }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted small">No upcoming screenings.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div><h2>Latest bookings</h2></div>
+      <a class="link-button" href="{{ url_for('admin.bookings') }}">All bookings →</a>
+    </div>
+    {% if recent %}
+      <div class="table-wrap" style="border:0">
+        <table class="data">
+          <thead><tr><th>#</th><th>Customer</th><th>Film</th><th>Status</th><th class="text-right">Total</th></tr></thead>
+          <tbody>
+            {% for b in recent %}
+              <tr>
+                <td class="mono">{{ b.id }}</td>
+                <td>{{ b.customer.username }}</td>
+                <td>{{ b.screening.movie.title }}</td>
+                <td>{{ badge(b.status) }}</td>
+                <td class="text-right">¥{{ b.total_amount|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted small">No bookings yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if due %}
+<section class="panel" style="margin-top:22px">
+  <div class="panel-head">
+    <div><h2>Equipment due</h2><div class="muted small">Within the next 30 days</div></div>
+    <a class="link-button" href="{{ url_for('operations.equipment_list') }}">Equipment register →</a>
+  </div>
+  <div class="table-wrap" style="border:0">
+    <table class="data">
+      <thead><tr><th>Asset</th><th>Type</th><th>Room</th><th>Status</th><th>Due</th></tr></thead>
+      <tbody>
+        {% for item in due %}
+          <tr>
+            <td><a href="{{ url_for('operations.equipment_detail', equipment_id=item.equipment_id) }}">{{ item.asset_code }}</a></td>
+            <td>{{ item.equipment_type }}</td>
+            <td>{{ item.auditorium_name or "—" }}</td>
+            <td>{{ badge(item.status) }}</td>
+            <td class="{{ 'nowrap' if item.days_until_due is not none }}">
+              {{ item.next_maintenance_date }}
+              {% if item.days_until_due is not none %}
+                <span class="muted tiny">({{ item.days_until_due }}d)</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

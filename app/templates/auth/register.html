@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Create account</h1>
+    <p class="muted small">Save your bookings and book up to eight seats at a time.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.username) }}
+      {{ field(form.email) }}
+      {{ field(form.password, "At least 8 characters.") }}
+      {{ field(form.confirm_password) }}
+      <div class="form-actions">
+        {{ form.submit(class_="button wide") }}
+      </div>
+    </form>
+    <p class="auth-alt">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

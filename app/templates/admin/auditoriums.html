@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, field, empty %}
+{% block title %}Auditoriums{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Venue</span><h1>Auditoriums</h1><p>Rooms, capacity and physical seat layouts.</p></div>
+  <a class="button" href="{{ url_for('admin.auditorium_new') }}">+ New auditorium</a>
+</div>
+{% include "admin/_nav.html" %}
+
+{% if auditoriums %}
+  <div class="stack">
+    {% for room in auditoriums %}
+      <section class="panel">
+        <div class="spread">
+          <div>
+            <div class="row" style="gap:10px">
+              <h3 style="margin:0">{{ room.name }}</h3>
+              {{ badge("ACTIVE" if room.active else "INACTIVE") }}
+            </div>
+            <div class="muted small">{{ room.auditorium_type }} · {{ seat_counts.get(room.id, 0) }} active seats</div>
+          </div>
+          <div class="button-row">
+            <a class="button ghost small" href="{{ url_for('admin.seats', auditorium_id=room.id) }}">Seat layout</a>
+            <a class="button ghost small" href="{{ url_for('admin.auditorium_edit', auditorium_id=room.id) }}">Edit</a>
+            {% if room.active %}
+              <form method="post" action="{{ url_for('admin.auditorium_deactivate', auditorium_id=room.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="button danger small" type="submit" data-confirm="Deactivate {{ room.name }}? Existing history is preserved.">Deactivate</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+{% else %}
+  {{ empty("No auditoriums", "Create a room before adding seats and screenings.") }}
+{% endif %}
+{% endblock %}

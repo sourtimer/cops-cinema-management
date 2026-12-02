@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}COps{% endblock %} · COps</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="site-shell">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <span class="brand-mark">◒</span>
+      <span class="brand-text">CO<em>ps</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" data-nav-toggle>☰</button>
+    <nav class="main-nav" data-nav>
+      <a href="{{ url_for('main.index') }}" class="{{ 'active' if request.endpoint == 'main.index' }}">Now showing</a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('booking.mine') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('booking.') }}">My bookings</a>
+      {% endif %}
+      {% if current_user.is_staff %}
+        <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint and (request.endpoint.startswith('admin.') or request.endpoint.startswith('analytics.')) }}">Back office</a>
+        <a href="{{ url_for('operations.dashboard') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('operations.') }}">Operations</a>
+      {% endif %}
+    </nav>
+    <div class="account-nav">
+      {% if current_user.is_authenticated %}
+        {% set role_label = "Manager" if current_user.role == "ADMIN" else ("Staff" if current_user.role == "STAFF" else "Customer") %}
+        <span class="role-pill role-{{ current_user.role|lower }}">{{ role_label }}</span>
+        <span class="account-name">{{ current_user.display_name }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="link-button" type="submit">Sign out</button>
+        </form>
+      {% else %}
+        <a class="button ghost small" href="{{ url_for('auth.login') }}">Sign in</a>
+        <a class="button primary small" href="{{ url_for('auth.register') }}">Join</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack" role="status">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <span class="brand-mini">COps</span>
+      <span class="muted">Cinema Operation Management and Scheduling System</span>
+    </div>
+    <div class="muted">All times China Standard Time (UTC+8) · © {{ current_year }}</div>
+  </footer>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

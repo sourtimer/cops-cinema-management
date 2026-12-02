@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ "Edit" if equipment else "New" }} equipment{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('operations.equipment_list') }}">← Equipment</a>
+<div class="page-head" style="margin-top:16px">
+  <div><span class="eyebrow">Assets</span><h1>{{ "Edit equipment" if equipment else "New equipment" }}</h1></div>
+</div>
+{% include "operations/_nav.html" %}
+<form method="post" class="panel form-panel" style="max-width:760px" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    <div>{{ field(form.asset_code, "Unique asset code, stored uppercase.") }}</div>
+    <div>{{ field(form.equipment_type) }}</div>
+    <div>{{ field(form.auditorium_id) }}</div>
+    <div>{{ field(form.status) }}</div>
+    <div>{{ field(form.next_maintenance_date) }}</div>
+  </div>
+  <div class="form-actions">
+    {{ form.submit(class_="button") }}
+    <a class="button ghost" href="{{ url_for('operations.equipment_list') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

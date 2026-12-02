@@ -1,0 +1,8 @@
+<nav class="admin-nav" aria-label="Box office">
+  <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint == 'admin.dashboard' }}">Today</a>
+  <a href="{{ url_for('admin.movies') }}" class="{{ 'active' if request.endpoint in ['admin.movies', 'admin.movie_new', 'admin.movie_edit'] }}">Films</a>
+  <a href="{{ url_for('admin.auditoriums') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.auditorium') }}">Screens</a>
+  <a href="{{ url_for('admin.screenings') }}" class="{{ 'active' if request.endpoint in ['admin.screenings', 'admin.screening_new', 'admin.screening_edit'] }}">Screenings</a>
+  <a href="{{ url_for('admin.bookings') }}" class="{{ 'active' if request.endpoint in ['admin.bookings'] }}">Bookings</a>
+  <a href="{{ url_for('analytics.dashboard') }}" class="{{ 'active' if request.endpoint == 'analytics.dashboard' }}">Reports</a>
+</nav>

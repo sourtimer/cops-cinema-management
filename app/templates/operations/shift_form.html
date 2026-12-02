@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ "Edit" if shift else "New" }} shift{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('operations.shifts') }}">← Shifts</a>
+<div class="page-head" style="margin-top:16px">
+  <div><span class="eyebrow">Roster</span><h1>{{ "Edit shift" if shift else "New shift" }}</h1></div>
+</div>
+{% include "operations/_nav.html" %}
+<form method="post" class="panel form-panel" style="max-width:760px" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.name) }}
+  <div class="form-grid">
+    <div>{{ field(form.start_at, "Local Asia/Shanghai time.") }}</div>
+    <div>{{ field(form.end_at) }}</div>
+  </div>
+  {{ field(form.role_required, "Advisory only for this course demo: assignment enforces time overlap, not a hard job-role match.") }}
+  <div class="notice warn small">Changing a shift re-checks every assigned employee for overlap before committing.</div>
+  <div class="form-actions">
+    {{ form.submit(class_="button") }}
+    <a class="button ghost" href="{{ url_for('operations.shifts') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Seat map · {{ screening.movie.title }}{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('main.index') }}">← Screenings</a>
+<div class="page-head" style="margin-top:16px">
+  <div>
+    <span class="eyebrow">{{ screening.start_at|localtime('%A, %d %B · %H:%M') }}</span>
+    <h1>{{ screening.movie.title }}</h1>
+    <p>{{ screening.auditorium.name }} · {{ screening.movie.duration_minutes }} min · from ¥{{ screening.base_price|money }} per seat</p>
+  </div>
+  <div class="text-right">
+    <div class="stat-value accent">{{ available_count }}</div>
+    <div class="muted small">of {{ total_count }} seats available</div>
+  </div>
+</div>
+
+{% if screening.status != 'SCHEDULED' %}
+  <div class="notice warn">This screening is {{ screening.status|lower }} and cannot be booked.</div>
+{% elif available_count == 0 %}
+  <div class="notice warn">This screening is sold out.</div>
+{% endif %}
+
+{% if screening.status == 'SCHEDULED' and available_count > 0 and current_user.is_authenticated %}
+  <form method="post" action="{{ url_for('booking.checkout') }}" data-seat-form data-max-seats="{{ max_seats_per_booking }}" data-price="{{ screening.base_price }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="screening_id" value="{{ screening.id }}">
+{% endif %}
+
+<div class="panel cinema-room" style="margin-top:20px">
+  <div class="screen-curve">SCREEN</div>
+  <div class="seat-rows">
+    {% for row_label, seats in rows.items() %}
+      <div class="seat-row">
+        <span class="row-label">{{ row_label }}</span>
+        <div class="seat-list">
+          {% for screening_seat, seat in seats %}
+            {% set is_sold = screening_seat.status == 'SOLD' %}
+            <label class="seat {{ 'sold' if is_sold }} {{ 'premium' if seat.seat_type == 'PREMIUM' }} {{ 'accessible' if seat.seat_type == 'ACCESSIBLE' }}"
+                   title="{{ seat.label }} · {{ seat.seat_type|title }}{% if is_sold %} · Sold{% endif %}">
+              {% if not is_sold and screening.status == 'SCHEDULED' %}
+                <input type="checkbox" name="seat_ids" value="{{ screening_seat.id }}" data-seat="{{ seat.label }}">
+              {% endif %}
+              {{ seat.seat_number }}
+            </label>
+          {% endfor %}
+        </div>
+        <span class="row-label">{{ row_label }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="seat-legend">
+    <span><i class="legend-dot available"></i>Available</span>
+    <span><i class="legend-dot selected"></i>Selected</span>
+    <span><i class="legend-dot sold"></i>Sold</span>
+    <span class="muted">Premium seats have a red outline · dashes mark accessible seats</span>
+  </div>
+</div>
+
+{% if screening.status == 'SCHEDULED' and available_count > 0 %}
+  {% if current_user.is_authenticated %}
+      <div class="checkout-bar">
+        <div>
+          <div class="checkout-meta">Selected <strong data-seat-count>0</strong> of max {{ max_seats_per_booking }} seats</div>
+          <div class="checkout-total">¥<span data-seat-total>0.00</span></div>
+        </div>
+        <button class="button" type="submit" disabled>Confirm booking</button>
+      </div>
+      <p class="muted small" style="margin-top:12px">Choose up to {{ max_seats_per_booking }} seats, then review the total before confirming.</p>
+    </form>
+  {% else %}
+    <div class="checkout-bar">
+      <div>
+        <div class="checkout-meta">Sign in to choose up to {{ max_seats_per_booking }} seats.</div>
+        <div class="checkout-total">¥{{ screening.base_price|money }}<span class="muted small"> / seat</span></div>
+      </div>
+      <a class="button" href="{{ url_for('auth.login', next=request.path) }}">Sign in to book</a>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

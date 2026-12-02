@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, empty, field %}
+{% block title %}{{ equipment.asset_code }}{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('operations.equipment_list') }}">← Equipment</a>
+<div class="page-head" style="margin-top:16px">
+  <div>
+    <span class="eyebrow">Asset history</span>
+    <h1>{{ equipment.asset_code }}</h1>
+    <p>{{ equipment.equipment_type }}{% if equipment.auditorium %} · {{ equipment.auditorium.name }}{% endif %}</p>
+  </div>
+  <div class="button-row">
+    {{ badge(equipment.status) }}
+    <a class="button ghost" href="{{ url_for('operations.equipment_edit', equipment_id=equipment.id) }}">Edit asset</a>
+  </div>
+</div>
+{% include "operations/_nav.html" %}
+
+<div class="detail-grid start">
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Maintenance log</h2><span class="muted small">{{ equipment.maintenance_records|length }} record{{ '' if equipment.maintenance_records|length == 1 else 's' }}</span></div>
+      {% if equipment.maintenance_records %}
+        <div class="timeline">
+          {% for record in equipment.maintenance_records|sort(attribute='maintenance_date', reverse=true) %}
+            <div class="timeline-item">
+              <div class="spread">
+                <strong>{{ record.maintenance_date }}</strong>
+                {{ badge(record.result) }}
+              </div>
+              <p class="muted small" style="margin:6px 0">{{ record.description }}</p>
+              {% if record.performed_by_employee %}<span class="muted tiny">By {{ record.performed_by_employee.full_name }}</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        {{ empty("No maintenance history", "Record the first inspection on the right.") }}
+      {% endif %}
+    </section>
+
+    <section class="panel tight">
+      <dl class="kv">
+        <dt>Next maintenance</dt><dd>{{ equipment.next_maintenance_date or "Not scheduled" }}</dd>
+        <dt>Assigned room</dt><dd>{{ equipment.auditorium.name if equipment.auditorium else "Unassigned" }}</dd>
+      </dl>
+    </section>
+  </div>
+
+  <aside class="panel sticky">
+    <h2>Record maintenance</h2>
+    <p class="muted small">A successful result returns equipment in MAINTENANCE to OPERATIONAL.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-grid">
+        <div>{{ field(form.maintenance_date) }}</div>
+        <div>{{ field(form.result) }}</div>
+        <div class="span-2">{{ field(form.description) }}</div>
+        <div>{{ field(form.performed_by) }}</div>
+        <div>{{ field(form.next_maintenance_date) }}</div>
+      </div>
+      <div class="form-actions">{{ form.submit(class_="button wide") }}</div>
+    </form>
+  </aside>
+</div>
+{% endblock %}

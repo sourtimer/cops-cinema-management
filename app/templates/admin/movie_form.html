@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, checkbox %}
+{% block title %}{{ "Edit" if movie else "New" }} movie{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('admin.movies') }}">← Movies</a>
+<div class="page-head" style="margin-top:16px">
+  <div><span class="eyebrow">Catalogue</span><h1>{{ "Edit movie" if movie else "New movie" }}</h1></div>
+</div>
+{% include "admin/_nav.html" %}
+
+<form method="post" enctype="multipart/form-data" class="panel form-panel" style="max-width:820px" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    <div class="span-2">{{ field(form.title) }}</div>
+    <div>{{ field(form.duration_minutes, "Runtime in minutes, 1–600.") }}</div>
+    <div>{{ field(form.release_date) }}</div>
+    <div>{{ field(form.rating, "Audience score from 0 to 10.") }}</div>
+    <div>{{ field(form.certificate, "For example PG, PG-13, R or IIA.") }}</div>
+    <div class="span-2">
+      <div class="field{% if form.poster_file.errors %} has-error{% endif %}">
+        {{ form.poster_file.label }}
+        {{ form.poster_file(class_="input") }}
+        <p class="hint">JPG, PNG or WebP. Leave empty to keep the current cover.</p>
+        {% for error in form.poster_file.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        {% if movie and movie.poster %}
+          <div class="poster-edit-preview">
+            <img src="{{ url_for('static', filename=movie.poster) }}" alt="Current poster for {{ movie.title }}">
+            {{ checkbox(form.remove_poster) }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="span-2">{{ field(form.tagline, "One short line shown on the film page.") }}</div>
+    <div>{{ field(form.status) }}</div>
+    <div class="span-2">{{ field(form.description) }}</div>
+  </div>
+
+  <div class="field">
+    <span class="field-label">Genres</span>
+    <div class="check-grid">
+      {% for genre in form.genre_ids.choices %}
+        <label class="check-row">
+          <input type="checkbox" name="genre_ids" value="{{ genre[0] }}"
+                 {% if genre[0] in (form.genre_ids.data or []) %}checked{% endif %}>
+          <span>{{ genre[1] }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    {% for error in form.genre_ids.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  </div>
+  {{ field(form.new_genres, "Comma separated; new genres are created automatically.") }}
+
+  <div class="form-actions">
+    {{ form.submit(class_="button") }}
+    <a class="button ghost" href="{{ url_for('admin.movies') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

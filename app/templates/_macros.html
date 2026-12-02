@@ -1,0 +1,69 @@
+{% macro field(f, hint=None) %}
+  <div class="field{% if f.errors %} has-error{% endif %}">
+    {{ f.label }}
+    {{ f(class_="input") }}
+    {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+    {% for error in f.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro checkbox(f) %}
+  <label class="check-row">
+    {{ f() }}
+    <span>{{ f.label.text }}</span>
+  </label>
+  {% for error in f.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+{% endmacro %}
+
+{% macro badge(status) %}
+  {% set s = (status or '')|lower %}
+  <span class="badge badge-{{ s }}">{{ status }}</span>
+{% endmacro %}
+
+{% macro pagination(pager) %}
+  {% if pager.pages > 1 %}
+    <nav class="pagination" aria-label="Pagination">
+      {% if pager.has_prev %}
+        <a class="page-link" href="{{ page_url(pager.prev_num) }}">← Prev</a>
+      {% else %}
+        <span class="page-link disabled">← Prev</span>
+      {% endif %}
+      {% for p in pager.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p %}
+          {% if p == pager.page %}
+            <span class="page-link current">{{ p }}</span>
+          {% else %}
+            <a class="page-link" href="{{ page_url(p) }}">{{ p }}</a>
+          {% endif %}
+        {% else %}
+          <span class="page-link ellipsis">…</span>
+        {% endif %}
+      {% endfor %}
+      {% if pager.has_next %}
+        <a class="page-link" href="{{ page_url(pager.next_num) }}">Next →</a>
+      {% else %}
+        <span class="page-link disabled">Next →</span>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endmacro %}
+
+{% macro movie_poster(movie, extra_class="") %}
+  <div class="poster {{ extra_class }} tone-{{ movie.id % 5 }}">
+    {% if movie.poster %}
+      <img src="{{ url_for('static', filename=movie.poster) }}" alt="Poster for {{ movie.title }}" decoding="async">
+    {% else %}
+      <span class="poster-initial">{{ movie.title[0] }}</span>
+      <span class="poster-kicker">{{ movie.duration_minutes }} min</span>
+      <span class="poster-title">{{ movie.title }}</span>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro empty(title, note) %}
+  <div class="empty-state">
+    <div class="empty-icon">◌</div>
+    <h3>{{ title }}</h3>
+    <p>{{ note }}</p>
+  </div>
+{% endmacro %}

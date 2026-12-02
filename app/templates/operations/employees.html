@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, empty %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">People</span><h1>Employees</h1><p>Roster records used by shifts and maintenance sign-off.</p></div>
+  <a class="button" href="{{ url_for('operations.employee_new') }}">+ New employee</a>
+</div>
+{% include "operations/_nav.html" %}
+
+<form class="filter-bar" method="get">
+  <input class="input search-input" type="search" name="q" value="{{ q }}" placeholder="Search name or job role">
+  <select class="input" name="active">
+    <option value="">All</option>
+    <option value="1" {% if active == '1' %}selected{% endif %}>Active</option>
+    <option value="0" {% if active == '0' %}selected{% endif %}>Inactive</option>
+  </select>
+  <button class="button ghost" type="submit">Filter</button>
+  {% if q or active %}<a class="link-button" href="{{ url_for('operations.employees') }}">Clear</a>{% endif %}
+</form>
+
+{% if employees %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Name</th><th>Job role</th><th>Contact</th><th>Linked login</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for e in employees %}
+          <tr>
+            <td class="title-cell">{{ e.full_name }}</td>
+            <td>{{ e.job_role }}</td>
+            <td class="muted">{{ e.contact or "—" }}</td>
+            <td>{{ e.user.username if e.user else "—" }}</td>
+            <td>{{ badge("ACTIVE" if e.active else "INACTIVE") }}</td>
+            <td><div class="table-actions"><a class="button ghost small" href="{{ url_for('operations.employee_edit', employee_id=e.id) }}">Edit</a></div></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {{ empty("No employees", "Add staff so shifts can be assigned.") }}
+{% endif %}
+{% endblock %}

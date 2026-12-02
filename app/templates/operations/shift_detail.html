@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, empty %}
+{% block title %}Shift · {{ shift.name }}{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('operations.shifts', date=shift.start_at|localtime('%Y-%m-%d')) }}">← Shifts</a>
+<div class="page-head" style="margin-top:16px">
+  <div>
+    <span class="eyebrow">Roster</span>
+    <h1>{{ shift.name }}</h1>
+    <p>{{ shift.start_at|localtime('%A, %d %B %Y · %H:%M') }}–{{ shift.end_at|localtime('%H:%M') }}{% if shift.role_required %} · {{ shift.role_required }}{% endif %}</p>
+  </div>
+  <a class="button ghost" href="{{ url_for('operations.shift_edit', shift_id=shift.id) }}">Edit shift</a>
+</div>
+{% include "operations/_nav.html" %}
+
+<div class="detail-grid start">
+  <section class="panel">
+    <div class="panel-head"><h2>Assigned staff</h2><span class="muted small">{{ shift.assignments|length }} people</span></div>
+    {% if shift.assignments %}
+      <div class="stack" style="gap:8px">
+        {% for assignment in shift.assignments %}
+          <div class="ticket">
+            <div>
+              <strong>{{ assignment.employee.full_name }}</strong>
+              <div class="muted tiny">{{ assignment.employee.job_role }} · {{ assignment.employee.contact or "no contact" }}</div>
+            </div>
+            <form method="post" action="{{ url_for('operations.assignment_remove', assignment_id=assignment.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="button danger small" type="submit" data-confirm="Remove {{ assignment.employee.full_name }} from this shift?">Remove</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ empty("Nobody assigned", "Pick an active employee on the right.") }}
+    {% endif %}
+  </section>
+
+  <aside class="panel sticky">
+    <h2>Assign employee</h2>
+    <p class="muted small">The employee row is locked, then all their shifts are checked for overlap.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.employee_id) }}
+      {{ field(form.shift_id) }}
+      <div class="form-actions">{{ form.submit(class_="button wide") }}</div>
+    </form>
+  </aside>
+</div>
+{% endblock %}

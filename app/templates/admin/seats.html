@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, field, checkbox %}
+{% block title %}Seats · {{ auditorium.name }}{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('admin.auditoriums') }}">← Auditoriums</a>
+<div class="page-head" style="margin-top:16px">
+  <div>
+    <span class="eyebrow">Seat inventory</span>
+    <h1>{{ auditorium.name }}</h1>
+    <p>{{ auditorium.auditorium_type }} · {{ seats|selectattr('active')|list|length }} active of {{ seats|length }} seats</p>
+  </div>
+  <span class="badge badge-{{ 'active' if auditorium.active else 'inactive' }}">{{ 'ACTIVE' if auditorium.active else 'INACTIVE' }}</span>
+</div>
+{% include "admin/_nav.html" %}
+
+<div class="detail-grid start">
+  <section class="panel">
+    <div class="panel-head"><h2>Seat layout</h2><span class="muted small">Rows are generated left to right</span></div>
+    {% if seats %}
+      <div class="cinema-room">
+        <div class="screen-curve">SCREEN</div>
+        {% for row_label, row_seats in seats|groupby('row_label') %}
+          <div class="seat-row" style="margin-bottom:8px">
+            <span class="row-label">{{ row_label }}</span>
+            <div class="seat-list">
+              {% for seat in row_seats %}
+                <form method="post" action="{{ url_for('admin.seat_deactivate', seat_id=seat.id) }}" style="display:inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="seat {{ 'sold' if not seat.active }} {{ 'premium' if seat.seat_type == 'PREMIUM' }} {{ 'accessible' if seat.seat_type == 'ACCESSIBLE' }}"
+                          type="submit" title="{{ seat.label }} · {{ seat.seat_type }}{{ ' · inactive' if not seat.active else ' · click to deactivate' }}"
+                          data-confirm="Deactivate seat {{ seat.label }}?">
+                    {{ seat.seat_number }}
+                  </button>
+                </form>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="muted tiny" style="margin-top:20px">Click an active seat to deactivate it. Seats with sales history are protected by the service layer.</p>
+    {% else %}
+      <p class="muted">No seats yet. Generate a layout on the right.</p>
+    {% endif %}
+  </section>
+
+  <aside class="panel sticky">
+    <h2>Generate layout</h2>
+    <p class="muted small">Creates a fresh grid of seats. Replacing is only allowed when no screening has used the current layout.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.row_count) }}
+      {{ field(form.seats_per_row) }}
+      {{ field(form.seat_type) }}
+      {{ checkbox(form.replace_existing) }}
+      <div class="form-actions">{{ form.submit(class_="button wide") }}</div>
+    </form>
+  </aside>
+</div>
+{% endblock %}

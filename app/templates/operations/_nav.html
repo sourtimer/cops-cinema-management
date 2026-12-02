@@ -1,0 +1,6 @@
+<nav class="admin-nav" aria-label="Staff and equipment">
+  <a href="{{ url_for('operations.dashboard') }}" class="{{ 'active' if request.endpoint == 'operations.dashboard' }}">Today</a>
+  <a href="{{ url_for('operations.employees') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('operations.employee') }}">Team</a>
+  <a href="{{ url_for('operations.shifts') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('operations.shift') }}">Shifts</a>
+  <a href="{{ url_for('operations.equipment_list') }}" class="{{ 'active' if request.endpoint and (request.endpoint.startswith('operations.equipment') or request.endpoint == 'operations.assignment_remove') }}">Equipment</a>
+</nav>

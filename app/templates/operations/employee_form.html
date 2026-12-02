@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, checkbox %}
+{% block title %}{{ "Edit" if employee else "New" }} employee{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('operations.employees') }}">← Employees</a>
+<div class="page-head" style="margin-top:16px">
+  <div><span class="eyebrow">People</span><h1>{{ "Edit employee" if employee else "New employee" }}</h1></div>
+</div>
+{% include "operations/_nav.html" %}
+<form method="post" class="panel form-panel" style="max-width:760px" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    <div>{{ field(form.full_name) }}</div>
+    <div>{{ field(form.job_role) }}</div>
+    <div class="span-2">{{ field(form.contact) }}</div>
+    <div class="span-2">{{ field(form.user_id, "Linking a login lets that person use staff features when their role permits.") }}</div>
+  </div>
+  {{ checkbox(form.active) }}
+  <div class="form-actions">
+    {{ form.submit(class_="button") }}
+    <a class="button ghost" href="{{ url_for('operations.employees') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

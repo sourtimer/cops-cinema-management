@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty, movie_poster %}
+{% block title %}{{ movie.title }}{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('main.index') }}">← All films</a>
+<div class="movie-intro" style="margin-top:22px">
+  <div>
+    <span class="eyebrow">{{ movie.genre_names }}</span>
+    <h1 style="font-family:var(--display);font-weight:500">{{ movie.title }}</h1>
+    {% if movie.tagline %}<p class="tagline">{{ movie.tagline }}</p>{% endif %}
+    <div class="movie-meta" style="margin-bottom:20px">
+      <span>{{ movie.duration_minutes }} minutes</span>
+      {% if movie.release_date %}<span>Released {{ movie.release_date.strftime('%d %B %Y') }}</span>{% endif %}
+      {% if movie.rating %}<span class="rating">★ {{ "%.1f"|format(movie.rating|float) }} / 10</span>{% endif %}
+      <span class="certificate">{{ movie.certificate }}</span>
+    </div>
+    {% if movie.description %}<p class="lead">{{ movie.description }}</p>{% endif %}
+    <div class="button-row" style="margin-top:24px">
+      <a class="button" href="#showtimes">Showtimes &amp; seats</a>
+    </div>
+  </div>
+  <div class="movie-cover">{{ movie_poster(movie, "poster-detail") }}</div>
+</div>
+
+<div class="section" id="showtimes">
+  <div class="section-head">
+    <h2>Showtimes</h2>
+    <span class="muted small">Next 30 days</span>
+  </div>
+  {% if screenings %}
+    <div class="screening-list">
+      {% for row in screenings %}
+        <a class="screening-row" href="{{ url_for('main.seat_map', screening_id=row.id) }}">
+          <div class="screening-time">{{ row.start_at|localtime('%H:%M') }}</div>
+          <div class="screening-info">
+            <strong>{{ row.start_at|localtime('%a %d %b') }} · {{ row.auditorium_name }}</strong>
+            <span>from ¥{{ row.base_price|money }} · {{ row.duration_minutes }} min</span>
+          </div>
+          <div class="screening-seats"><strong>{{ row.seats_remaining }}</strong> left</div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    {{ empty("No upcoming screenings", "This film has no scheduled sessions in the next 30 days.") }}
+  {% endif %}
+</div>
+{% endblock %}

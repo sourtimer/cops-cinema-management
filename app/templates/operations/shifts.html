@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, empty %}
+{% block title %}Shifts · {{ day }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Roster</span><h1>Shifts</h1><p>One employee can hold only one overlapping shift — enforced by a locked overlap check.</p></div>
+  <a class="button" href="{{ url_for('operations.shift_new') }}">+ New shift</a>
+</div>
+{% include "operations/_nav.html" %}
+
+<div class="spread">
+  <form class="row" method="get" style="gap:8px">
+    <input class="input" type="date" name="date" value="{{ day.isoformat() }}">
+    <button class="button ghost" type="submit">Show day</button>
+    <a class="link-button" href="{{ url_for('operations.shifts') }}">Today</a>
+  </form>
+  <span class="muted small">{{ day.strftime('%A, %d %B %Y') }}</span>
+</div>
+
+<div class="stack" style="margin-top:18px">
+  {% for shift in shifts %}
+    <section class="panel">
+      <div class="spread">
+        <div>
+          <div class="row" style="gap:10px">
+            <h3 style="margin:0">{{ shift.name }}</h3>
+            <span class="badge badge-scheduled">{{ shift.assignments|length }} assigned</span>
+          </div>
+          <div class="muted small">{{ shift.start_at|localtime('%H:%M') }}–{{ shift.end_at|localtime('%H:%M') }}{% if shift.role_required %} · {{ shift.role_required }}{% endif %}</div>
+        </div>
+        <div class="button-row">
+          <a class="button ghost small" href="{{ url_for('operations.shift_detail', shift_id=shift.id) }}">Assignments</a>
+          <a class="button ghost small" href="{{ url_for('operations.shift_edit', shift_id=shift.id) }}">Edit</a>
+        </div>
+      </div>
+      <div class="row" style="gap:6px;margin-top:12px">
+        {% for assignment in shift.assignments %}
+          <span class="genre-chip">{{ assignment.employee.full_name }} · {{ assignment.employee.job_role }}</span>
+        {% else %}
+          <span class="muted tiny">No staff assigned.</span>
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    {{ empty("No shifts on this day", "Create a shift and assign staff.") }}
+  {% endfor %}
+</div>
+{% endblock %}

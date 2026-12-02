@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ "Edit" if screening else "New" }} screening{% endblock %}
+{% block content %}
+<a class="link-button" href="{{ url_for('admin.screenings') }}">← Screenings</a>
+<div class="page-head" style="margin-top:16px">
+  <div><span class="eyebrow">Schedule</span><h1>{{ "Edit screening" if screening else "New screening" }}</h1></div>
+</div>
+{% include "admin/_nav.html" %}
+
+<div class="detail-grid start">
+  <form method="post" class="panel" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-grid">
+      <div class="span-2">{{ field(form.movie_id) }}</div>
+      <div>{{ field(form.auditorium_id) }}</div>
+      <div>{{ field(form.start_at, "Local Asia/Shanghai time. End time and seat map are generated automatically.") }}</div>
+      <div>{{ field(form.base_price) }}</div>
+      <div>{{ field(form.status) }}</div>
+    </div>
+    <div class="form-actions">
+      {{ form.submit(class_="button") }}
+      <a class="button ghost" href="{{ url_for('admin.screenings') }}">Cancel</a>
+    </div>
+    {% if screening %}
+      <p class="muted tiny" style="margin-top:14px">Changing a screening with confirmed bookings is blocked. Auditorium changes are blocked once any ticket history exists.</p>
+    {% endif %}
+  </form>
+
+  <aside class="panel sticky">
+    <h3>Scheduling rules</h3>
+    <div class="timeline">
+      <div class="timeline-item"><strong>No room overlap</strong><p class="muted small">The service locks the auditorium row and rejects <code>existing.start &lt; new.end AND existing.end &gt; new.start</code>.</p></div>
+      <div class="timeline-item"><strong>Automatic end time</strong><p class="muted small">Runtime + 15 minute cleaning buffer, stored as naive UTC.</p></div>
+      <div class="timeline-item"><strong>Seat snapshot</strong><p class="muted small">Every active seat becomes a ScreeningSeat row so later layout edits cannot rewrite history.</p></div>
+      <div class="timeline-item"><strong>Database backstop</strong><p class="muted small">A BEFORE INSERT/UPDATE trigger raises <code>SQLSTATE 45000</code> if an overlap slips past the application.</p></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Bad request{% endblock %}
+{% block content %}
+<div class="empty-state" style="margin-top:60px">
+  <div class="empty-icon">!</div>
+  <h1>400</h1>
+  <h3>Bad request</h3>
+  <p>{{ message or "The request could not be processed." }}</p>
+  <a class="button" href="{{ url_for('main.index') }}">Back to now showing</a>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, empty %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Reports</h1>
+    <p>Ticket sales, attendance and room use for the selected period.</p>
+  </div>
+  <form class="row" method="get" style="gap:6px;align-items:flex-end">
+    <label class="field" style="margin:0"><span>From</span><input class="input" type="date" name="start" value="{{ start_day.isoformat() }}"></label>
+    <label class="field" style="margin:0"><span>To</span><input class="input" type="date" name="end" value="{{ end_day.isoformat() }}"></label>
+    <button class="button" type="submit">Apply</button>
+  </form>
+</div>
+{% include "admin/_nav.html" %}
+<div class="row" style="gap:8px;margin-bottom:18px">
+  <a class="button ghost small" href="{{ url_for('analytics.dashboard', start=(end_day - timedelta(days=6)).isoformat(), end=end_day.isoformat()) }}">Last 7 days</a>
+  <a class="button ghost small" href="{{ url_for('analytics.dashboard', start=(end_day - timedelta(days=29)).isoformat(), end=end_day.isoformat()) }}">Last 30 days</a>
+  <span class="muted small">{{ start_day.strftime('%d %b %Y') }} – {{ end_day.strftime('%d %b %Y') }} · {{ days }} days</span>
+</div>
+
+<div class="stat-grid">
+  <div class="stat">
+    <div class="stat-label">Ticket revenue</div>
+    <div class="stat-value">¥{{ sales.revenue|money }}</div>
+    <div class="stat-note">{{ sales.booking_count }} confirmed bookings</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Tickets sold</div>
+    <div class="stat-value">{{ sales.tickets }}</div>
+    <div class="stat-note">across {{ seats.screenings }} screenings</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Seat occupancy</div>
+    <div class="stat-value">{{ occupancy_pct }}%</div>
+    <div class="stat-note">{{ seats.sold_seats }} of {{ seats.total_seats }} seats</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Screenings</div>
+    <div class="stat-value">{{ seats.screenings }}</div>
+    <div class="stat-note">{{ operating_hours }}-hour operating day</div>
+  </div>
+</div>
+
+<section class="panel" style="margin-top:20px">
+  <div class="panel-head">
+    <div><h2>Daily ticket revenue</h2><div class="muted small">By booking date</div></div>
+    <span class="muted small">Confirmed bookings only</span>
+  </div>
+  <div class="chart-wrap"><canvas id="sales-chart" aria-label="Daily revenue chart" role="img"></canvas></div>
+  <div class="chart-legend"><span>Revenue (CNY)</span></div>
+</section>
+
+<div class="analytics-main">
+  <section class="panel">
+    <div class="panel-head"><h2>Films by revenue</h2><span class="muted small">ticket sales</span></div>
+    {% if movies %}
+      {% set ns = namespace(max=1) %}
+      {% for m in movies %}{% if m.revenue > ns.max %}{% set ns.max = m.revenue %}{% endif %}{% endfor %}
+      <div class="bar-list">
+        {% for m in movies %}
+          <div class="bar-item">
+            <div class="bar-head">
+              <span><strong style="color:var(--text)">{{ m.title }}</strong> <span class="muted tiny">· {{ m.tickets }} tickets</span></span>
+              <span class="mono">{{ m.revenue|money }}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:{{ (100 * m.revenue / ns.max)|round(1) }}%"></div></div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ empty("No sales in range", "Try a wider date range.") }}
+    {% endif %}
+  </section>
+
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Room use</h2><span class="muted small">share of scheduled screen time</span></div>
+      {% if utilisation %}
+        <div class="bar-list">
+          {% for room in utilisation %}
+            <div class="bar-item">
+              <div class="bar-head">
+                <span><strong style="color:var(--text)">{{ room.name }}</strong> <span class="muted tiny">· {{ room.screenings }} screenings</span></span>
+                <span class="mono">{{ room.utilization_pct or 0 }}%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:{{ [room.utilization_pct or 0, 100]|min }}%"></div></div>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="muted tiny" style="margin-top:14px">Includes the 15-minute changeover. Cancelled screenings are excluded.</p>
+      {% else %}
+        {{ empty("No rooms", "Add an auditorium first.") }}
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Start times</h2><span class="muted small">screenings by hour</span></div>
+      {% if peaks %}
+        {% set pns = namespace(max=1) %}
+        {% for p in peaks %}{% if p.screenings > pns.max %}{% set pns.max = p.screenings %}{% endif %}{% endfor %}
+        <div class="peak-grid">
+          {% for p in peaks %}
+            <div class="peak-col" title="{{ p.start_hour }}:00 · {{ p.screenings }} screenings · {{ p.tickets_sold }} tickets">
+              <div class="peak-bar" style="height:{{ (100 * p.screenings / pns.max)|round(1) }}%"></div>
+              <span class="peak-label">{{ '%02d'|format(p.start_hour) }}</span>
+            </div>
+          {% endfor %}
+        </div>
+
+      {% else %}
+        {{ empty("No screenings", "No screenings in the selected range.") }}
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<section class="panel" style="margin-top:20px">
+  <div class="panel-head"><h2>Sales by day</h2></div>
+  {% if daily %}
+    <div class="table-wrap">
+      <table class="data compact">
+        <thead><tr><th>Date</th><th>Bookings</th><th>Tickets</th><th>Revenue</th></tr></thead>
+        <tbody>
+          {% for row in daily %}
+            <tr>
+              <td>{{ row.sales_date }}</td>
+              <td>{{ row.booking_count }}</td>
+              <td>{{ row.tickets }}</td>
+              <td class="mono">{{ row.revenue|money }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted small">No confirmed bookings in this range.</p>
+  {% endif %}
+</section>
+
+<section class="panel" style="margin-top:20px">
+  <div class="panel-head"><h2>Occupancy by screening</h2><span class="muted small">most recent 10</span></div>
+  {% if screenings %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Screening</th><th>Room</th><th>Start</th><th>Sold</th><th>Capacity</th><th>Occupancy</th></tr></thead>
+        <tbody>
+          {% for row in screenings %}
+            <tr>
+              <td class="title-cell">{{ row.title }}</td>
+              <td>{{ row.auditorium_name }}</td>
+              <td class="muted">{{ row.start_at|localtime }}</td>
+              <td>{{ row.sold_seats }}</td>
+              <td>{{ row.total_seats }}</td>
+              <td style="min-width:150px">
+                <div class="spread"><span class="mono">{{ row.occupancy_pct or 0 }}%</span></div>
+                <div class="metric-bar blue"><span style="width:{{ [row.occupancy_pct or 0, 100]|min }}%"></span></div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ empty("No screenings", "No screenings in the selected range.") }}
+  {% endif %}
+</section>
+<script>window.__salesSeries = {{ series|tojson }};</script>
+{% endblock %}

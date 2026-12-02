@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, empty %}
+{% block title %}Equipment{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Assets</span><h1>Equipment</h1><p>Projectors, sound, climate and safety assets with their maintenance due dates.</p></div>
+  <a class="button" href="{{ url_for('operations.equipment_new') }}">+ New equipment</a>
+</div>
+{% include "operations/_nav.html" %}
+
+<form class="filter-bar" method="get">
+  <input class="input search-input" type="search" name="q" value="{{ q }}" placeholder="Asset code or type">
+  <select class="input" name="status">
+    <option value="">All statuses</option>
+    {% for value in ['OPERATIONAL', 'MAINTENANCE', 'RETIRED'] %}
+      <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ value|title }}</option>
+    {% endfor %}
+  </select>
+  <button class="button ghost" type="submit">Filter</button>
+  {% if q or status %}<a class="link-button" href="{{ url_for('operations.equipment_list') }}">Clear</a>{% endif %}
+</form>
+
+{% if equipment %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Asset</th><th>Type</th><th>Auditorium</th><th>Status</th><th>Next maintenance</th><th></th></tr></thead>
+      <tbody>
+        {% for item in equipment %}
+          <tr>
+            <td class="title-cell mono">{{ item.asset_code }}</td>
+            <td>{{ item.equipment_type }}</td>
+            <td>{{ item.auditorium.name if item.auditorium else "—" }}</td>
+            <td>{{ badge(item.status) }}</td>
+            <td>{{ item.next_maintenance_date or "—" }}</td>
+            <td>
+              <div class="table-actions">
+                <a class="button ghost small" href="{{ url_for('operations.equipment_detail', equipment_id=item.id) }}">History</a>
+                <a class="button ghost small" href="{{ url_for('operations.equipment_edit', equipment_id=item.id) }}">Edit</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {{ empty("No equipment", "Register the first asset.") }}
+{% endif %}
+{% endblock %}
